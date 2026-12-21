@@ -218,3 +218,56 @@ summary svg{width:1.48em}
 .bottom,.contacthead{font-size:14px}
 dialog img{height:38svh}
 }
+
+[hidden]{display:none!important}
+.number{width:100%;text-align:left}
+.tel:hover,.number:hover,.discuss:hover{color:var(--accent)}
+.discuss{margin-top:22px;font-weight:700;border-color:var(--accent)}
+:focus-visible{outline:3px solid #ff843d;outline-offset:4px}
+#contact{width:min(92vw,620px);padding:clamp(22px,4vw,40px);border-radius:10px}
+#contact .close{width:40px;height:40px;right:14px;top:14px}
+#contact small{font-size:11px;letter-spacing:.09em;margin:6px 36px 26px 0}
+#contact small:before{width:14px}
+#contact h2{font-size:clamp(25px,5vw,40px);line-height:1.12;letter-spacing:-.04em}
+#guide{font-size:16px}
+.contact-tools{display:flex;align-items:center;gap:18px;justify-content:space-between;margin-top:22px;padding-top:22px;border-top:1px solid #ffffff38}
+#phone{font-size:clamp(22px,5.6vw,32px);font-weight:720;letter-spacing:-.035em;line-height:1.3;user-select:all;white-space:nowrap}
+#dial,#copy-phone{width:100%;border-radius:4px;font-weight:700;justify-content:center;min-height:48px;margin-top:16px;height:auto}
+#copy-phone{background:var(--accent);color:#0a131c}
+#dial{color:#0a131c}
+#dial:not([hidden])+#copy-phone{color:white;background:transparent;border:1px solid #ffffff78;margin-top:10px}
+#copy-phone:hover,#dial:hover{background:#fff;color:#111}
+#feedback{font-size:14px;margin-top:10px;min-height:22px;color:#dae3ee}
+#scan{margin:0;text-align:center;max-width:165px}
+#scan svg{display:block;width:132px;max-width:100%;margin:auto}
+#scan figcaption{font-size:13px;line-height:1.3;margin-top:8px;color:#dae3ee}
+@media(max-width:510px){
+.contact-tools{display:block}
+#scan{margin:0 auto}
+#phone{text-align:center;font-size:clamp(21px,6.7vw,32px)}
+#scan svg{width:110px}
+#contact small{font-size:10px;gap:7px}
+}
+@media(max-height:500px){#contact{padding:19px 24px}#contact h2{font-size:26px}#contact small{margin-bottom:16px}.contact-tools{margin-top:14px;padding-top:14px}}
+
+#request{width:min(94vw,540px);padding:clamp(20px,4vw,36px);border-radius:10px;background:#101c28;overscroll-behavior:contain}
+#request .close{width:38px;height:38px;right:14px;top:13px}
+#request small{font-size:11px;letter-spacing:.08em;margin:6px 0 22px}
+#request small:before{width:10px;height:10px}
+#request h2{font-size:clamp(25px,5vw,36px);letter-spacing:-.045em;line-height:1.12}
+#request #notice{margin:12px 0 20px;font-size:14px;color:#cbd6e0;line-height:1.45}
+#request label{display:block;margin:14px 0 0;font-weight:650;font-size:14px}
+#request em{font-size:12px;font-style:normal;color:#b2bfcd;font-weight:500;margin-left:5px}
+#request :is(input,select,textarea){display:block;width:100%;padding:11px 12px;min-height:46px;font:500 16px/1.4 Manrope,Arial,sans-serif;color:white;background:#1a2939;color-scheme:dark;border-radius:4px;border:1px solid #526172;margin-top:6px}
+#request textarea{resize:vertical;min-height:80px}
+#request ::placeholder{color:#b8c4cf}
+#request .cta{width:100%;margin-top:20px;color:#101820;justify-content:center;height:50px;font-size:16px}
+#request .cta:hover,.actions .cta:hover{background:#ff803f;color:#101820}
+#request [aria-invalid=true]{border-color:#ff9565}
+#phone-error{color:#ffae90;font-size:14px}
+#result{background:#1a2939;border-left:3px solid var(--accent);padding:16px;margin:16px 0;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+#copy-status{font-size:14px;margin:10px 0;color:#cad8e5}
+.edit-actions{display:flex;justify-content:space-between}
+.actions .cta{color:#111820}
+#menu{min-height:44px}
+@media(max-height:600px){#request{padding-block:18px}#request small{margin-bottom:16px}#request #notice{margin:9px 0}#request label{margin-top:9px}}

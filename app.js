@@ -53,7 +53,7 @@ $('#caption').onclick=()=>{const [id,index]=slides[slide];$('#cards').children[i
 document.addEventListener('visibilitychange',schedule)
 reduce.onchange=()=>{playing=!reduce.matches;schedule()}
 new IntersectionObserver(([e])=>{inView=e.isIntersecting;schedule()}).observe(hero)
-$('dialog').addEventListener('close',schedule)
+$('#gallery').addEventListener('close',schedule)
 advance(0,false)
 
 function menu(open){
@@ -63,6 +63,10 @@ function menu(open){
 }
 $('#menu').onclick=()=>menu(!$('nav').classList.contains('open'))
 $('nav').onclick=()=>menu(false)
+document.addEventListener('click',e=>{
+ if($('nav').classList.contains('open')&&!e.target.closest('nav,#menu'))menu(false)
+})
+matchMedia('(max-width:990px)').onchange=()=>menu(false)
 const symbols=[
 'M3 39V12L25 3l20 9v27l-20 6zM25 3v42M14 8v34m21-34v34M3 21l22-5 20 5M3 30l22-1 20 1',
 'M2 37h44a22 22 0 0 0-44 0Zm11 0c0-29 22-29 22 0M24 15v22M5 26h38M2 37v5m44-5v5',
@@ -81,7 +85,7 @@ function selectService(i){
 services.forEach(([title,desc],i)=>{
  const row=document.createElement('details')
  row.name='products'
- row.innerHTML='<summary><svg viewBox="0 0 48 48" aria-hidden="true"><path d="'+symbols[i]+'"/></svg>'+title+'</summary><div class="answer"><p>'+desc+'</p><a class="line" href="tel:+78469900150">Позвонить для расчёта ↗</a></div>'
+ row.innerHTML='<summary><svg viewBox="0 0 48 48" aria-hidden="true"><path d="'+symbols[i]+'"/></svg>'+title+'</summary><div class="answer"><p>'+desc+'</p><button class="line" data-request="'+i+'" aria-haspopup="dialog">Оставить заявку ↗</button></div>'
  row.ontoggle=()=>{
   if(!row.open)return
   selectService(i)
@@ -92,12 +96,12 @@ services.forEach(([title,desc],i)=>{
 })
 selectService(0)
 narrow.onchange=()=>selectService(Math.max(0,[...$('#list').children].findIndex(el=>el.open)))
-const modal=$('dialog')
+const modal=$('#gallery')
 let gallery=[],idx
 function show(d){
  idx=(idx+d+gallery.length)%gallery.length
- $('dialog img').src=photo(gallery[idx])
- $('dialog span').textContent='0'+(idx+1)+' / 0'+gallery.length
+ $('#gallery img').src=photo(gallery[idx])
+ $('#gallery span').textContent='0'+(idx+1)+' / 0'+gallery.length
 }
 projects.forEach(([title,place,area,year,desc,ids])=>{
  const card=document.createElement('button')
@@ -105,20 +109,119 @@ projects.forEach(([title,place,area,year,desc,ids])=>{
  card.innerHTML='<img loading="lazy" src="'+photo(ids[0])+'" alt=""><span class="project"><strong>'+title+'</strong><span>'+place+'</span><b>'+area+'</b></span><span class="open-icon" aria-hidden="true">↗</span>'
  card.onclick=()=>{
   gallery=ids;idx=0;show(0)
-  $('dialog h3').textContent=place+' · '+area
-  $('dialog p').textContent=year+' г. '+desc
-  $('dialog img').alt=title
+  $('#gallery [data-request]').dataset.request=String([1,0,2][projects.findIndex(p=>p[5]===ids)])
+  $('#gallery h3').textContent=place+' · '+area
+  $('#gallery p').textContent=year+' г. '+desc
+  $('#gallery img').alt=title
   modal.showModal();modal.scrollTop=0;schedule()
  }
  $('#cards').append(card)
 })
-arrows('dialog',show)
+arrows('#gallery',show)
 $('.close').onclick=()=>modal.close()
-modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)modal.close()}
+
 let touch
 modal.ontouchstart=e=>touch=e.touches[0].clientX
 modal.ontouchend=e=>{const x=touch-e.changedTouches[0].clientX;if(Math.abs(x)>55)show(x>0?1:-1)}
 document.onkeydown=e=>{
  if(e.key==='Escape')menu(false)
- if(modal.open&&['ArrowRight','ArrowLeft'].includes(e.key))show(e.key==='ArrowRight'?1:-1)
+ if(modal.open&&!contact.open&&!requestBox.open&&['ArrowRight','ArrowLeft'].includes(e.key))show(e.key==='ArrowRight'?1:-1)
+}
+
+const contact=$('#contact'),phone=$('#phone'),feedback=$('#feedback')
+const dial=$('#dial'),copyPhone=$('#copy-phone')
+const handset=navigator.userAgentData?.mobile || /iPhone|iPod|Android.+Mobile|Windows Phone/i.test(navigator.userAgent)
+dial.hidden=!handset
+$('#scan').hidden=handset
+document.addEventListener('click',e=>{
+ const trigger=e.target.closest('[data-contact]')
+ if(!trigger)return
+ $('#guide').textContent='Позвоните и расскажите, что нужно остеклить. Для начала достаточно назвать город и примерные размеры.'
+ feedback.textContent=''
+ contact.showModal()
+ contact.scrollTop=0
+ schedule()
+})
+const requestBox=$('#request')
+for(const box of [modal,contact,requestBox]){
+ box.addEventListener('click',e=>{
+  if(e.target!==box)return
+  const r=box.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.close()
+ })
+}
+contact.addEventListener('close',schedule)
+$('#contact .close').onclick=()=>contact.close()
+dial.onclick=()=>{feedback.textContent='Если набор не открылся, скопируйте номер и вставьте его в приложение «Телефон».'}
+copyPhone.onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText(dial.getAttribute('href').slice(4))
+  feedback.textContent='Номер скопирован'
+ }catch{
+  const range=document.createRange()
+  range.selectNodeContents(phone)
+  const selection=window.getSelection()
+  selection.removeAllRanges()
+  selection.addRange(range)
+  feedback.textContent='Номер выделен. Выберите «Копировать» в меню выделения.'
+ }
+}
+
+const estimate=$('#estimate'),kind=$('#kind'),client=$('#client-phone')
+const review=$('#review'),description=$('#description'),result=$('#result')
+services.forEach(([title],i)=>kind.add(new Option(title,String(i))))
+function clearError(){
+ client.removeAttribute('aria-invalid')
+ $('#phone-error').textContent=''
+}
+function editRequest(){
+ clearError()
+ review.hidden=true
+ estimate.hidden=false
+ $('#copy-status').textContent=''
+ result.textContent=''
+ requestBox.scrollTop=0
+}
+document.addEventListener('click',e=>{
+ const trigger=e.target.closest('[data-request]')
+ if(!trigger)return
+ editRequest()
+ if(trigger.dataset.request!=='')kind.value=trigger.dataset.request
+ requestBox.showModal()
+ requestBox.scrollTop=0
+ schedule()
+})
+$('#request .close').onclick=()=>requestBox.close()
+requestBox.addEventListener('close',schedule)
+client.oninput=clearError
+estimate.onsubmit=e=>{
+ e.preventDefault()
+ const raw=client.value.trim(),digits=raw.replace(/\D/g,'')
+ if(!/^\+?[\d ()-]+$/.test(raw)||(!/^\d{10}$/.test(digits)&&!/^([78])\d{10}$/.test(digits))||(raw.startsWith('+')&&!/^7\d{10}$/.test(digits))){
+  $('#phone-error').textContent='Введите 10 цифр номера или 11 цифр с кодом 7 или 8.'
+  client.setAttribute('aria-invalid','true')
+  client.focus()
+  return
+ }
+ const number=digits.slice(-10).replace(/(\d{3})(\d{3})(\d{2})(\d{2})/,'+7 ($1) $2-$3-$4')
+ result.textContent=[kind.selectedOptions[0].textContent,number,description.value.trim()].filter(Boolean).join('\n')
+ estimate.hidden=true
+ review.hidden=false
+ $('#review h3').focus({preventScroll:true})
+ requestBox.scrollTop=0
+}
+$('#edit').onclick=()=>{editRequest();kind.focus()}
+$('#reset').onclick=()=>{estimate.reset();editRequest();kind.focus()}
+$('#copy-request').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText(result.textContent)
+  $('#copy-status').textContent='Заявка скопирована. Отправки не было.'
+ }catch{
+  const range=document.createRange()
+  range.selectNodeContents(result)
+  const selection=getSelection()
+  selection.removeAllRanges()
+  selection.addRange(range)
+  $('#copy-status').textContent='Текст выделен. Выберите «Копировать» в меню выделения.'
+ }
 }
